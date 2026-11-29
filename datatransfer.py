@@ -27,4 +27,4 @@ class PersonData:
             raise ValueError("State must contain 2 letters")
         
         if len(self.zip_code) != 5 or not self.zip_code.isdigit():
-            raise ValueError("Zip code must be 5 digits")        
+            raise ValueError("Zip code must be 5 digits")
