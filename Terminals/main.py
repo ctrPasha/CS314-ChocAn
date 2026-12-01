@@ -1,4 +1,7 @@
 # This will be the main entr
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
 from Operator.operator import Operator
 
         
@@ -44,11 +47,14 @@ def get_option() -> int:
         print("4. Usage instructions")
         print("5. Quit\n")
         
-        option = int(input("Enter your choice [1-5]: "))
+        try:
+            option = int(input("Enter your choice [1-5]: "))
+            
+            if option <= 0 or option > 5:
+                print("Invalid option. Please enter [1-5].\n")
+        except ValueError:
+            print("Invalid input. Try again with a numeric value.")
         
-        if option <= 0 or option > 5:
-            print("Invalid option. Please enter [1-5].\n")
-    
     return option
 
    
