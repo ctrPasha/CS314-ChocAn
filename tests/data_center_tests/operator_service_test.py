@@ -184,9 +184,9 @@ def test_check_provider_exists(mock_provider):
             operator_service.check_provider_exists("000000000")
 
 
-def test_add_member(mock_member, mock_person):
-    with patch("controllers.member_controllers.add_member", return_value=mock_member) as mock:
-        operator_service.add_member("A", mock_person)
+def test_add_provider(mock_provider, mock_person):
+    with patch("controllers.provider_controllers.add_provider", return_value=mock_provider) as mock:
+        operator_service.add_provider(mock_person)
         mock.assert_called_once_with(
             status="A",
             name=mock_person.name,
