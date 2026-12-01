@@ -99,7 +99,6 @@ def update_provider(provider_id: str, name: str, street_address: str, city: str,
 	provider.zip_code = zip_code	
 	provider.save()
  
-
 def delete_provider(provider_id: str) -> None:
 	"""
 	Delete a provider from the database.
@@ -113,3 +112,10 @@ def delete_provider(provider_id: str) -> None:
 
 	provider.is_deleted = True
 	provider.save()
+
+def get_all_providers() -> list[Providers]:
+	"""
+	Retrieve all non-deleted providers from the database.
+	Returns a list of provider objects.
+	"""
+	return list(Providers.select().where(Providers.is_deleted == False))
