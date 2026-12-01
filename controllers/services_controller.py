@@ -1,4 +1,5 @@
 from database.services.services_model import Services
+import exceptions as exc
 
 def get_services_by_code(service_code: str) -> Services | None:
 	"""
@@ -17,16 +18,16 @@ def add_service(service_code: str, service_name: str, fee: float) -> None:
 	"""
  
 	if len(service_code) != 6 or not service_code.isdigit():
-		raise ValueError("Service code must be a 6-digit number.")
+		raise exc.FieldValueError("Service code must be a 6-digit number.", "service_code")
 
 	if not 1 <= len(service_name) <= 50:
-		raise ValueError("Service name must be between 1 and 50 characters long.")
+		raise exc.FieldValueError("Service name must be between 1 and 50 characters long.", "service_name")
  
 	if Services.get_or_none(Services.service_code == service_code) is not None:
-		raise ValueError(f"Service with code {service_code} already exists.")
+		raise exc.ServiceNotFound(f"Service with code {service_code} already exists.", service_code)
  
 	if fee < 0.00 or fee > 999.99:
-		raise ValueError("Fee must be between 0.00 and 999.99.")
+		raise exc.FieldValueError("Fee must be between 0.00 and 999.99.", "fee")
  
 	return Services.create(
 		service_code = service_code,
@@ -43,12 +44,12 @@ def update_service_fee(service_code: str, new_fee: float) -> None:
 	"""
  
 	if new_fee < 0.00 or new_fee > 999.99:
-		raise ValueError("Fee must be between 0.00 and 999.99.")
+		raise exc.FieldValueError("Fee must be between 0.00 and 999.99.", "new_fee")
  
 	service = get_services_by_code(service_code)
 	
 	if service is None:
-		raise ValueError(f"Service with code {service_code} does not exist.")
+		raise exc.ServiceNotFound(f"Service with code {service_code} does not exist.", service_code)
  
 	service.fee = new_fee
 	service.save()
@@ -63,7 +64,7 @@ def delete_service(service_code: str) -> None:
 	service = get_services_by_code(service_code)
 	
 	if service is None:
-		raise ValueError(f"Service with code {service_code} does not exist.")
+		raise exc.ServiceNotFound(f"Service with code {service_code} does not exist.", service_code)
  
 	service.is_deleted = True
 	service.save()

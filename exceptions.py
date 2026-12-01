@@ -28,6 +28,13 @@ class ProviderNotFound(Exception):
         # self.message = f"Provider with the ID {id} does not exist."
         super().__init__(self.message)
 
+class ServiceNotFound(Exception):
+    """Raised when trying to retrieve a service ID that doesn't exist."""
+    def __init__(self, message: str, id: str = None):
+        self.service_id = id
+        self.message = message
+        # self.message = f"Service with the ID {id} does not exist."
+        super().__init__(self.message)
 
 class DatabaseError(Exception):
     """Wrapper for all kinds of database connection or operation errors"""

@@ -1,4 +1,5 @@
 from database.providers.providers_model import Providers
+import exceptions as exc
 
 def generate_provider_id() -> str:
     """
@@ -34,19 +35,19 @@ def add_provider(name: str, street_address: str, city: str, state: str, zip_code
 	"""
 
 	if len(name) < 1 or len(name) > 25:
-		raise ValueError("Provider name must be between 1 and 25 characters long.")
+		raise exc.FieldValueError("Provider name must be between 1 and 25 characters long.", "name")
 
 	if len(street_address) < 1 or len(street_address) > 25:
-		raise ValueError("Street address must be between 1 and 25 characters long.")
+		raise exc.FieldValueError("Street address must be between 1 and 25 characters long.", "street_address")
 
 	if len(city) < 1 or len(city) > 14:
-		raise ValueError("City must be between 1 and 14 characters long.")
+		raise exc.FieldValueError("City must be between 1 and 14 characters long.", "city")
 
 	if len(state) != 2:
-		raise ValueError("State must be a 2-character abbreviation.")
+		raise exc.FieldValueError("State must be a 2-character abbreviation.", "state")
 
 	if len(zip_code) != 5 or not zip_code.isdigit():
-		raise ValueError("Zip code must be a 5-digit number.")
+		raise exc.FieldValueError("Zip code must be a 5-digit number.", "zip_code")
   	
 	# Use a transaction to group ID generation and provider creation
 		# into one database operation, rolling back on failure.
@@ -68,27 +69,27 @@ def update_provider(provider_id: str, name: str, street_address: str, city: str,
 	Raises ValueError if the provider does not exist or if any of the provided values are invalid.
 	"""
 	if len(provider_id) != 9 or not provider_id.isdigit():
-		raise ValueError("Provider ID must be a 9-digit number.")
+		raise exc.FieldValueError("Provider ID must be a 9-digit number.", "provider_id")
 
 	provider = get_provider_by_id(provider_id)
 	
 	if provider is None:
-		raise ValueError(f"Provider with ID {provider_id} does not exist.")
+		raise exc.ProviderNotFound(f"Provider with ID {provider_id} does not exist.", provider_id)
 
 	if len(name) < 1 or len(name) > 25:
-		raise ValueError("Provider name must be between 1 and 25 characters long.")
+		raise exc.FieldValueError("Provider name must be between 1 and 25 characters long.", "name")
 
 	if len(street_address) < 1 or len(street_address) > 25:
-		raise ValueError("Street address must be between 1 and 25 characters long.")
+		raise exc.FieldValueError("Street address must be between 1 and 25 characters long.", "street_address")
 
 	if len(city) < 1 or len(city) > 14:
-		raise ValueError("City must be between 1 and 14 characters long.")
+		raise exc.FieldValueError("City must be between 1 and 14 characters long.", "city")
 
 	if len(state) != 2:
-		raise ValueError("State must be a 2-character abbreviation.")
+		raise exc.FieldValueError("State must be a 2-character abbreviation.", "state")
 
 	if len(zip_code) != 5 or not zip_code.isdigit():
-		raise ValueError("Zip code must be a 5-digit number.")
+		raise exc.FieldValueError("Zip code must be a 5-digit number.", "zip_code")
 
 	
 	provider.name = name
@@ -108,7 +109,7 @@ def delete_provider(provider_id: str) -> None:
 	provider = get_provider_by_id(provider_id)
 	
 	if provider is None:
-		raise ValueError(f"Provider with ID {provider_id} does not exist.")
+		raise exc.ProviderNotFound(f"Provider with ID {provider_id} does not exist.", provider_id)
 
 	provider.is_deleted = True
 	provider.save()
