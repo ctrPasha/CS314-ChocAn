@@ -64,7 +64,6 @@ def make_service_row(code=VALID_SERVICE_CODE, name="Massage Therapy", fee=75.50)
  
 def make_record(**overrides):
     fields = dict(
-        recorded_at=dt.datetime(2026, 12, 1, 9, 30, 0),
         service_date=dt.date(2026, 11, 30),
         provider=VALID_PROVIDER,
         member=VALID_MEMBER,
@@ -196,7 +195,6 @@ class TestSubmitServiceRecord:
         record = make_record(comments="Follow-up needed")
         ps.submit_service_record(record)
         records_ctrl.assert_called_once_with(
-            recorded_at=record.recorded_at,
             service_date=record.service_date,
             provider=record.provider,
             member=record.member,
@@ -208,7 +206,6 @@ class TestSubmitServiceRecord:
         record = make_record(comments=None)
         ps.submit_service_record(record)
         records_ctrl.assert_called_once_with(
-            recorded_at=record.recorded_at,
             service_date=record.service_date,
             provider=record.provider,
             member=record.member,
