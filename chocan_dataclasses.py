@@ -38,7 +38,6 @@ class Service:
 
 @dataclass
 class ServiceRecord:
-    recorded_at: dt.datetime
     service_date: dt.date
     provider: str
     member: str

@@ -3,7 +3,7 @@ from unittest.mock import patch
 from peewee import PeeweeException, IntegrityError
 
 from chocan_dataclasses import PersonData
-from data_center import operator_service
+from services import operator_service
 from controllers import member_controllers, providers_controller
 from exceptions import (
     FieldValueError,

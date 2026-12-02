@@ -103,7 +103,7 @@ def get_records_by_date_range(start_date: datetime.datetime, end_date: datetime.
 		(ServiceRecords.recorded_at >= start_date) & 
   		(ServiceRecords.recorded_at < end_date) & 
     	(ServiceRecords.is_deleted == False)
-	)).order_by(ServiceRecords.recorded_at, ServiceRecords.record_id)
+	).order_by(ServiceRecords.recorded_at, ServiceRecords.record_id))
 
 def get_all_service_records() -> list[ServiceRecords]:
 	"""
