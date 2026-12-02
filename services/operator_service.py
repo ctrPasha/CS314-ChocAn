@@ -52,9 +52,6 @@ def add_member(status: str, person: dc.PersonData) -> None:
     try:
         member_controllers.add_member(status=status, **asdict(person))
 
-    except ValueError as e:
-        # TODO remove, since will be changed to specific exceptions
-        raise FieldValueError from e
     except IntegrityError as e:
         raise FieldValueError("Violated database constraint") from e
     except PeeweeException as e:
@@ -76,9 +73,6 @@ def update_member(member_id: str, person: dc.PersonData) -> None:
     try:
         member_controllers.update_member(member_id, **asdict(person))
 
-    except ValueError as e:
-        # TODO remove, since will be changed to MemberNotFound and FieldValueError
-        raise FieldValueError from e
     except IntegrityError as e:
         raise FieldValueError("Violated database constraint") from e
     except PeeweeException as e:
@@ -99,9 +93,6 @@ def update_member_status(member_id: str, new_status: str) -> None:
     try:
         member_controllers.update_member_status(member_id, new_status)
 
-    except ValueError as e:
-        # TODO remove, since will be changed FieldValueError or MemberNotFound in controller function
-        raise FieldValueError from e 
     except IntegrityError as e:
         raise FieldValueError("Violated database constraint") from e
     except PeeweeException as e:
@@ -120,10 +111,6 @@ def remove_member(member_id: str) -> None:
     try:
         member_controllers.delete_member(member_id)
 
-    except ValueError as e:
-        # TODO remove, since will be changed to MemberNotFound exception
-        raise MemberNotFound from e
-
     except PeeweeException as e:
         raise DatabaseError("Database transaction failed") from e
     
@@ -132,7 +119,21 @@ def remove_member(member_id: str) -> None:
 # Get Add/Update/Remove Providers #
 #---------------------------------#
 def get_providers() -> list[dict]:
-    raise NotImplementedError("Not implemented yet!")
+    # raise NotImplementedError("Not implemented yet!")
+    """
+    Get all providers from the database and return their information as a list of dictionaries.
+    Returns:
+        A list of dictionaries, where each dictionary is a row in the providers table.
+    Raises:
+
+    """
+    try:
+        results = providers_controller.get_all_providers()
+    except PeeweeException as ex:
+        raise DatabaseError("Database transaction failed") from ex
+
+    return results
+
 
 def check_provider_exists(provider_id: str) -> bool:
     """
@@ -164,9 +165,6 @@ def add_provider(person: dc.PersonData) -> None:
     try:
         providers_controller.add_provider(**asdict(person))
 
-    except ValueError as e:
-        # TODO remove, since will be changed to FieldValueError
-        raise FieldValueError from e
     except IntegrityError as e:
         raise FieldValueError("Violated database constraint") from e
     except PeeweeException as e:
@@ -187,9 +185,6 @@ def update_provider(provider_id: str, person: dc.PersonData) -> None:
     try:
         providers_controller.update_provider(provider_id, **asdict(person))
 
-    except ValueError as e:
-        # TODO remove, since will be changed to ProviderNotFound and FieldValueError
-        raise FieldValueError from e
     except IntegrityError as e:
         raise FieldValueError("Violated database constraint") from e
     except PeeweeException as e:
@@ -207,10 +202,6 @@ def remove_provider(provider_id: str) -> None:
     """
     try:
         providers_controller.delete_provider(provider_id)
-
-    except ValueError as e:
-        # TODO remove, since will be changed to ProviderNotFound exception
-        raise ProviderNotFound from e
 
     except PeeweeException as e:
         raise DatabaseError("Database transaction failed") from e

@@ -5,6 +5,8 @@ directory.
 """
 ############## Imports ##############
 from pathlib import Path
+import datetime as dt
+from dataclasses import asdict
 from peewee import PeeweeException
 
 from controllers import (
@@ -13,32 +15,42 @@ from controllers import (
     services_controller, 
     service_records_controller
 )
-from exceptions import DatabaseError, MemberNotFound, ServiceNotFound
+from exceptions import DatabaseError, MemberNotFound, ServiceNotFound, FileWriteError
 from chocan_dataclasses import Service, ServiceRecord
 
 ############## Global variables ##############
 OUTBOX_FILEPATH = Path(__file__).resolve().parent / Path("outbox")
+PROVIDER_DIR_FILEPATH = "ProviderDirectory_%s"
 
 # Cached provider directory, loaded when generate_provider_directory is first called
-provider_directory: ProviderDirectory = None
-
+provider_directory = None
 
 ############## Classes ##############
 class ProviderDirectory:
     def __init__(self):
-        self.services: dict[Service] = None
+        self.services: dict[Service] = {}
 
     @staticmethod
     def generate_directory():
         """
         Generate a ProviderDirectory object loaded with the provider directory from the database.
         """
-        directory = ProviderDirectory()
-        # TODO services_controller.get_all_services()
-        # TODO generate dictionary indexed by service code, assign it to directory.services
+        new_directory = ProviderDirectory()
+        try:
+            all_services = services_controller.get_all_services()
+        except PeeweeException as ex:
+            raise DatabaseError("Could not retrieve services from databse.") from ex
 
-        raise NotImplementedError()
-    
+        for service in all_services:
+            new_service = Service(
+                code=service.service_code,
+                name=service.service_name,
+                fee=service.fee
+            )
+            new_directory.services[service.service_code] = new_service
+
+        return new_directory
+
 
     def search_directory(self, service_code: str) -> Service | None:
         """
@@ -50,12 +62,12 @@ class ProviderDirectory:
             Either a Service object with the service's information, or None if no matching service was found.
         """
         if not self.services:
-            self.generate_directory()
+            raise ValueError("This object does not have a provider directory generated. Create a new object using ProviderDirectory.generate_directory().")
 
-        raise NotImplementedError()
+        return self.services.get(service_code)
 
 
-    def send_directory_email(self, filepath):
+    def send_directory_email(self):
         """
         Format the generated directory as a string and save it to the file path.
         Parameters:
@@ -63,10 +75,29 @@ class ProviderDirectory:
         Raises:
             FileWriteError: If the write to file fails.
         """
-        if not self.services:
-            self.generate_directory()
+        today = dt.datetime.today().strftime("%Y%m%d_%H%S")
+        filepath = OUTBOX_FILEPATH / Path(PROVIDER_DIR_FILEPATH % today)
 
-        raise NotImplementedError()
+        if not self.services:
+            raise ValueError("This object does not have a provider directory generated. Create a new object using ProviderDirectory.generate_directory().")
+
+        msg = (
+            "     Service Name     |  Code  |   Fee   \n" +
+            "----------------------+--------+---------"
+        )
+
+        service_list = list(self.services.values())
+        service_list.sort()
+
+        for service in service_list:
+            fee_str = f"${service.fee:.2f}"
+            msg = msg + f"\n {service.name:<20} | {service.code:<6} | {fee_str:7}"
+
+        try:
+            with open(filepath, "w") as writer:
+                writer.write(msg)
+        except IOError as ex:
+            raise FileWriteError(filepath, "Couldn't output provider directory to file.")
 
 
 ############## Methods ##############
@@ -75,11 +106,14 @@ def send_provider_directory():
     Generates the provider directory and saves it to the outbox as a formatted file.
     Raises:
         FileWriteError: If the write to file fails.
+        DatabaseError: If the database transaction fails to retrieve the service list
+        ValueError:
     """
+    global provider_directory
     if not provider_directory:
         provider_directory = ProviderDirectory.generate_directory()
-    
-    raise NotImplementedError()
+
+    provider_directory.send_directory_email()
 
 
 def get_service(code: str) -> Service:
@@ -90,10 +124,13 @@ def get_service(code: str) -> Service:
     Returns:
         Either a Service object with the service's information, or None if no matching service was found.
     """
+    global provider_directory
     if not provider_directory:
         provider_directory = ProviderDirectory.generate_directory()
 
-    raise NotImplementedError()
+    result = provider_directory.search_directory(code)
+    return result
+        
 
 
 def submit_service_record(service_record: ServiceRecord):
@@ -108,7 +145,12 @@ def submit_service_record(service_record: ServiceRecord):
         FieldValueError: If a field has an invalid value.
         DatabaseError: If the database transaction fails.
     """
-    raise NotImplementedError()
+    try:
+        service_records_controller.add_service_record(
+            **asdict(service_record)
+        )
+    except PeeweeException as ex:
+        raise DatabaseError("Failed to submit service record") from ex
 
 
 def validate_member(member_id: str) -> bool:
@@ -125,9 +167,6 @@ def validate_member(member_id: str) -> bool:
     try:
         result = member_controllers.validate_member(member_id)
 
-    except MemberNotFound as e:
-        # TODO remove when MemberNotFound added to controller function
-        raise
     except ValueError as e:
         # Member status is not a valid string
         raise DatabaseError from e

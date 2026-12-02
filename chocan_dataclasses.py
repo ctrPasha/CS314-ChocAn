@@ -30,10 +30,10 @@ class PersonData:
         if len(self.zip_code) != 5 or not self.zip_code.isdigit():
             raise ValueError("Zip code must be 5 digits")
 
-@dataclass
+@dataclass(order=True)
 class Service:
-    code: str
     name: str
+    code: str
     fee: float
 
 @dataclass
