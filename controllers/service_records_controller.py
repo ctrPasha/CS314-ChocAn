@@ -3,6 +3,7 @@ from controllers import member_controllers as mc
 from controllers import providers_controller as pc
 from controllers import services_controller as sc
 import datetime
+import exceptions as exc
 
 def get_service_record_by_id(record_id: int) -> ServiceRecords | None:
 	"""
@@ -34,32 +35,32 @@ def add_service_record(service_date: datetime.date, provider: str, member: str,
 	if not isinstance(service_date, datetime.date) or isinstance(
         service_date, datetime.datetime
     ):
-		raise ValueError("Service date must be a valid date.")
+		raise exc.FieldValueError("Service date must be a valid date.", "service_date")
 
 	if provider is None or not provider:
-		raise ValueError("Provider ID must be provided.")
+		raise exc.FieldValueError("Provider ID must be provided.", "provider")
 
 	if member is None or not member:
-		raise ValueError("Member ID must be provided.")
+		raise exc.FieldValueError("Member ID must be provided.", "member")
 
 	if service_code is None or not service_code:
-		raise ValueError("Service code must be provided.")
+		raise exc.FieldValueError("Service code must be provided.", "service_code")
 
 	if comments is not None and len(comments) > 100:
-		raise ValueError("Comments must be 100 characters or fewer.")
+		raise exc.FieldValueError("Comments must be 100 characters or fewer.", "comments")
 
 	if not mc.validate_member(member):
-		raise ValueError(f"Member with ID {member} is not valid.")
+		raise exc.MemberNotFound(f"Member with ID {member} is not valid.", member)
 
 	provider_obj = pc.get_provider_by_id(provider)
  
 	if provider_obj is None:
-		raise ValueError(f"Provider with ID {provider} does not exist.")
+		raise exc.ProviderNotFound(f"Provider with ID {provider} does not exist.", provider)
 
 	service = sc.get_services_by_code(service_code)
  
 	if service is None:
-		raise ValueError(f"Service with code {service_code} does not exist.")
+		raise exc.ServiceNotFound(f"Service with code {service_code} does not exist.", service_code)
 
 	service_record = ServiceRecords.create(
 		service_date=service_date,
@@ -89,20 +90,20 @@ def get_records_by_date_range(start_date: datetime.datetime, end_date: datetime.
 	"""
 	
 	if not isinstance(start_date, datetime.datetime):
-		raise ValueError("Start date must be a valid datetime.")
+		raise exc.FieldValueError("Start date must be a valid datetime.", "start_date")
 
 	if not isinstance(end_date, datetime.datetime):
-		raise ValueError("End date must be a valid datetime.")	
+		raise exc.FieldValueError("End date must be a valid datetime.", "end_date")
  
 	if start_date >= end_date:
-		raise ValueError("Start date must be earlier than end date.")
+		raise exc.FieldValueError("Start date must be earlier than end date.", "start_date")
 
  
 	return list(ServiceRecords.select().where(
 		(ServiceRecords.recorded_at >= start_date) & 
   		(ServiceRecords.recorded_at < end_date) & 
     	(ServiceRecords.is_deleted == False)
-	))
+	)).order_by(ServiceRecords.recorded_at, ServiceRecords.record_id)
 
 def get_all_service_records() -> list[ServiceRecords]:
 	"""
