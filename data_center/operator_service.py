@@ -5,7 +5,7 @@ from dataclasses import asdict
 from peewee import PeeweeException, IntegrityError
 
 from controllers import member_controllers, providers_controller
-import provider_service
+#import provider_service
 import dataclasses as dc
 from exceptions import (
     ProviderNotFound,

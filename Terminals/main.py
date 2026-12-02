@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from Operator.operator import Operator
+from terminals.Operator.operator import Operator
 
         
 def main():
