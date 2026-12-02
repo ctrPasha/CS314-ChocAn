@@ -3,8 +3,9 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from Operator.operator import Operator
+from Provider.provider import Provider
+from Manager.manager import Manager
 
-        
 def main():
     run_main_menu()
 
@@ -16,8 +17,8 @@ def run_main_menu():
         option = get_option()
         match option:
             case 1:
-                #create an instance of Provider (class)
-                #call provider's menu/interface
+                provider = Provider()
+                provider.provider_interface()
                 pass
                             
             case 2:
@@ -25,8 +26,8 @@ def run_main_menu():
                 operator.operator_interface()
             
             case 3:
-                #create an instance of Manager (class)
-                #call manager's menu/interface
+                manager = Manager()
+                manager.manager_interface()
                 pass
                 
             case 4:

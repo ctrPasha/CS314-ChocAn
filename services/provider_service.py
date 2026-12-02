@@ -174,3 +174,20 @@ def validate_member(member_id: str) -> bool:
         raise DatabaseError("Database transaction failed") from e
 
     return result
+
+def check_provider_exists(provider_id: str) -> bool:
+    """
+    Checks database for provider with `provider_id`.
+    Parameters:
+        provider_id: Provider ID string. Doesn't raise an error if it's not a 9-digit string, just returns False.
+    Returns:
+        True if a provider with this ID exists and False otherwise.
+    Raises:
+        DatabaseError: If the database transaction fails.
+    """
+    try:
+        result = providers_controller.get_provider_by_id(provider_id)
+    except PeeweeException as ex:
+        raise DatabaseError("Database transaction failed") from ex
+
+    return (result is not None)
