@@ -4,7 +4,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from peewee import PeeweeException
  
-import data_center.provider_service as ps
+import services.provider_service as ps
+
 from exceptions import (
     DatabaseError,
     FieldValueError,

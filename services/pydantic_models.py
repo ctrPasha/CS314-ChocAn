@@ -1,6 +1,6 @@
 from typing import Annotated, Optional
 from enum import StrEnum
-from pydantic import BaseModel, Field, BeforeValidator
+#from pydantic import BaseModel, Field, BeforeValidator
 
 #--------------------------#
 # Internal data validation #
