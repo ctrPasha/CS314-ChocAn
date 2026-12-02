@@ -1,5 +1,5 @@
 # CS314-ChocAn
-This is a group project for the CS314 course at PSU(Portland State University) Fall 2026
+This is a group project for the CS314 course at PSU(Portland State University), Fall 2026.
 
 ## General Overview
 
@@ -17,15 +17,12 @@ The project is implemented as a command-line application using Python and SQLite
 
 ## Project Structure
 
-
-
 - `controllers/` – Database operations and validation.
 - `database/` – Database models and configuration.
 - `services/` – Business logic.
 - `Terminals/` – Command-line user interfaces.
 - `tests/` – Unit and integration tests.
 - `data_center/` – Generated reports and accounting files
-
 
 ## Architecture
 
@@ -59,4 +56,3 @@ Developed by:
 - **Vepa**
 - **Cody**
 - **Spencer** 
-- **during the Fall 2026 term.
