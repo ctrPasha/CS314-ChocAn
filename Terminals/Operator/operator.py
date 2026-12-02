@@ -1,6 +1,6 @@
 # This will be the main entry point of the operator program!
 
-import data_center.operator_service as dc
+import services.operator_service as dc
 from chocan_dataclasses import PersonData
 from exceptions import DatabaseError, FieldValueError, MemberNotFound, ProviderNotFound
 
