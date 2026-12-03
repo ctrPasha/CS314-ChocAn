@@ -1,0 +1,9 @@
+service_code,service_name,fee,is_deleted
+004100,Initial Consultation,150.00,0
+120305,Physical Therapy Session,85.50,0
+250010,Dental Cleaning,120.00,0
+310422,Individual Counseling,95.00,0
+450007,Chiropractic Adjustment,65.75,0
+598120,Nutrition Assessment,110.25,0
+600015,Comprehensive Eye Exam,175.00,0
+777001,Group Wellness Workshop,40.00,1

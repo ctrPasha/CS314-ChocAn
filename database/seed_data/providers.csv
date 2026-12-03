@@ -1,0 +1,9 @@
+provider_id,name,address,city,state,zip_code,is_deleted
+004517832,Riverside Wellness,410 Harbor Blvd,Portland,OR,97204,0
+872340019,Summit Physical Therapy,1822 Alder St,Seattle,WA,98104,0
+000123456,"Dr. Elena Vasquez, DDS",75 Congress Ave,Austin,TX,78701,0
+639201847,Lakeview Family Clinic,2300 N Clark St,Chicago,IL,60614,0
+018273645,Back Bay Counseling,9 Newbury Street,Boston,MA,02116,0
+453982017,Mile High Chiropractic,1550 Larimer St,Denver,CO,80202,1
+700000391,Sunshine Nutrition Group,801 Brickell Ave,Miami,FL,33131,0
+291846573,Pacific Vision Center,620 Fifth Avenue,San Diego,CA,92101,0
