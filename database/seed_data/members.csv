@@ -1,0 +1,11 @@
+member_id,name,street_address,city,state,zip_code,status,is_deleted
+012345678,Alice Johnson,123 Maple Street,Portland,OR,97205,A,0
+000000042,Brian Chen,456 Oak Avenue,Seattle,WA,98101,A,0
+987654321,Carla Martinez,789 Pine Road,Austin,TX,78701,I,0
+305917264,David Okafor,12 Elm Court,Boston,MA,02108,A,0
+004829175,Emily Nguyen,3400 Lakeshore Drive,Chicago,IL,60611,S,0
+550123987,Frank O'Brien,55 Birch Lane,Denver,CO,80202,A,0
+000918273,Grace Kim,901 Cedar Boulevard,San Diego,CA,92101,I,0
+746201583,Isabel Rossi,640 Sunset Terrace,Miami,FL,33101,A,0
+123456780,Henry Patel,27 Willow Way,Atlanta,GA,30303,S,1
+061728394,Jamal Washington,88 River Street,Newark,NJ,07102,I,0
