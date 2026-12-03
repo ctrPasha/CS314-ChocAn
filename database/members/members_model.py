@@ -12,16 +12,16 @@ class Members(BaseModel):
         ],
     )
     name = CharField(
-        max_length = 50,
+        max_length = 25,
         constraints = [
-            Check("length(name) BETWEEN 1 AND 50")
+            Check("length(name) BETWEEN 1 AND 25")
         ]
     )
     street_address = CharField(
-        max_length = 100, constraints = [Check("length(street_address) BETWEEN 5 AND 100")]
+        max_length = 25, constraints = [Check("length(street_address) BETWEEN 5 AND 25")]
     )
     city = CharField(
-        max_length = 25, constraints = [Check("length(city) BETWEEN 1 AND 25")]
+        max_length = 14, constraints = [Check("length(city) BETWEEN 2 AND 14")]
     )
 
     state = CharField(max_length = 2, constraints = [Check("length(state) = 2")])
