@@ -130,7 +130,7 @@ class Provider:
                         record = ServiceRecord(
                             service_date=service_date,
                             member=member_id,
-                            provider_id=provider_id,
+                            provider=provider_id,
                             service_code=service_code,
                             comments=comments if comments else None
                         )
@@ -153,13 +153,14 @@ class Provider:
                     code = input("Enter Service Code: ")
 
                     try:
-                        service = ps.get_service(code)
+                        print("Not integrated yet.")
+                        """service = ps.get_service(code)
 
                         if service:
                             print(f"Service Name: {service.name}")
                             print(f"Service Code: {service.code}")
                         else:
-                            print("Service code not found.")
+                            print("Service code not found.")"""
 
                     except ServiceNotFound as error:
                         print(error)
@@ -169,11 +170,11 @@ class Provider:
 
                 case 4:
                     try:
-                        ps.send_provider_directory()
-
-                        print(
+                        #ps.send_provider_directory()
+                        print("You chose to generate a provider directory. It is not implemented yet.")
+                        """print(
                             "Provider directory generated successfully."
-                        )
+                        )"""
 
                     except DatabaseError as error:
                         print(error)

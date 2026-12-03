@@ -183,7 +183,8 @@ class Operator:
             except ValueError as e:
                 print(f"\nInput error: {e}")
                 print("Please try again.\n")
-                
+            except FieldValueError as e:
+                print(f"Error: {e}")
                 
     """
         Function: get_valid_provider
@@ -211,3 +212,5 @@ class Operator:
             except ValueError as e:
                 print(f"\nInput error: {e}")
                 print("Please try again.\n")                
+            except FieldValueError as e:
+                print(f"Error: {e}")

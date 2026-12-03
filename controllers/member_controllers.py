@@ -124,7 +124,7 @@ def update_member(member_id: str, name: str, street_address: str, city: str, sta
 	if not 1 <= len(name) <= 50:
 		raise exc.FieldValueError("Name must be between 1 and 50 characters long.", "name")
 
-	if not 5 <= len(street_address) <= 100:
+	if len(street_address) > 20:
 		raise exc.FieldValueError("Street address must be between 5 and 100 characters long.", "street_address")
 
 	if not 1 <= len(city) <= 25:
