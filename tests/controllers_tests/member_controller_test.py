@@ -79,12 +79,30 @@ def test_update_member_status_valid(test_db):
     assert updated_member.status == "I"
 
 
+def test_update_member_status_suspended(test_db):
+    # Create an active member and update their status to suspended
+    member = mc.add_member(
+        name="Suspended Member",
+        street_address="101 Test St",
+        city="Testville",
+        state="TS",
+        zip_code="12345",
+        status="A",
+    )
+
+    mc.update_member_status(member.member_id, "S")
+
+    updated_member = mc.get_member_by_id(member.member_id)
+    assert updated_member is not None
+    assert updated_member.status == "S"
+
+
 def test_update_member_status_invalid_status(test_db):
     
     # Create a test member in the database
     Members.create(
         member_id="111222333",
-        name="Invalid Status Test Member",
+        name="Invalid Status Member",
         street_address="789 Invalid St",
         city="Invalidville",
         state="IV",
@@ -92,7 +110,7 @@ def test_update_member_status_invalid_status(test_db):
         status="A",
     )
     
-    # Verify that an invalid status raises ValueError
+    # Verify that an invalid status raises FieldValueError
     with pytest.raises(exc.FieldValueError) as exc_info:
         mc.update_member_status("111222333", "X")
     assert str(exc_info.value) == (
@@ -107,7 +125,7 @@ def test_update_member_status_invalid_status(test_db):
 
 def test_update_member_status_nonexistent_member(test_db):
     
-    # Verify that updating a non-existent member raises ValueError
+    # Verify that updating a non-existent member raises MemberNotFound
     with pytest.raises(exc.MemberNotFound) as exc_info:
         mc.update_member_status("000000000", "A")
         
@@ -167,9 +185,25 @@ def test_validate_member_inactive(test_db):
     assert is_valid is False
 
 
+def test_validate_member_suspended(test_db):
+    # Create a suspended member
+    member = mc.add_member(
+        name="Suspended Member",
+        street_address="101 Test St",
+        city="Testville",
+        state="TS",
+        zip_code="12345",
+        status="S",
+    )
+
+    # A suspended member is not valid
+    is_valid = mc.validate_member(member.member_id)
+    assert is_valid is False
+
+
 def test_validate_member_nonexistent(test_db):
     
-    # Verify that validating a non-existent member raises ValueError
+    # Verify that validating a non-existent member raises MemberNotFound
     with pytest.raises(exc.MemberNotFound) as exc_info:
         mc.validate_member("000000000")
     assert str(exc_info.value) == "Member with ID 000000000 does not exist."
@@ -189,7 +223,7 @@ def test_validate_member_soft_deleted(test_db):
         is_deleted=True,
     )
     
-    # Verify that validating a soft-deleted member raises ValueError
+    # Verify that validating a soft-deleted member raises MemberNotFound
     with pytest.raises(exc.MemberNotFound) as exc_info:
         mc.validate_member("444555666")
         
@@ -257,11 +291,11 @@ def test_add_member_auto_increment(test_db):
     assert Members.select().count() == 2
 
 @pytest.mark.parametrize(
-    "invalid_name", ["", "A" * 51]  # Empty name  # Name exceeds 50 characters
+    "invalid_name", ["", "A" * 26]  # Empty name  # Name exceeds 25 characters
 )
 def test_add_member_invalid_name(test_db, invalid_name):
     
-    # Verify that adding a member with an invalid name raises ValueError
+    # Verify that adding a member with an invalid name raises FieldValueError
     with pytest.raises(exc.FieldValueError) as exc_info:
         mc.add_member(
             name=invalid_name,
@@ -271,7 +305,7 @@ def test_add_member_invalid_name(test_db, invalid_name):
             zip_code="66666",
             status="A",
         )
-    assert str(exc_info.value) == "Name must be between 1 and 50 characters long."
+    assert str(exc_info.value) == "Name must be between 1 and 25 characters long."
     
     # Verify no member was added to the database
     assert Members.select().count() == 0
@@ -280,14 +314,14 @@ def test_add_member_invalid_name(test_db, invalid_name):
     "invalid_street_address",
     [
         "",  # Empty street address
-        "A" * 4,  # Street address less than 10 characters
-        "A" * 101,  # Street address exceeds 100 characters
+        "A" * 4,  # Street address less than 5 characters
+        "A" * 26,  # Street address exceeds 25 characters
     ],
 )
 
 def test_add_member_invalid_street_address(test_db, invalid_street_address):
     
-    # Verify that an invalid street address raises ValueError
+    # Verify that an invalid street address raises FieldValueError
     with pytest.raises(exc.FieldValueError) as exc_info:
         mc.add_member(
             name="Valid Name",
@@ -299,18 +333,18 @@ def test_add_member_invalid_street_address(test_db, invalid_street_address):
         )
         
     assert str(exc_info.value) == (
-        "Street address must be between 5 and 100 characters long."
+        "Street address must be between 5 and 25 characters long."
     )
     
     # Verify no member was added to the database
     assert Members.select().count() == 0
 
 @pytest.mark.parametrize(
-    "invalid_city", ["", "A" * 26]  # Empty city  # City exceeds 25 characters
+    "invalid_city", ["", "A", "A" * 15]  # Empty city / too short / exceeds 14 characters
 )
 def test_add_member_invalid_city(test_db, invalid_city):
     
-    # Verify that an invalid city raises ValueError
+    # Verify that an invalid city raises FieldValueError
     with pytest.raises(exc.FieldValueError) as exc_info:
         mc.add_member(
             name="Valid Name",
@@ -320,7 +354,7 @@ def test_add_member_invalid_city(test_db, invalid_city):
             zip_code="66666",
             status="A",
         )
-    assert str(exc_info.value) == ("City must be between 1 and 25 characters long.")
+    assert str(exc_info.value) == ("City must be between 2 and 14 characters long.")
     
     # Verify no member was added to the database
     assert Members.select().count() == 0
@@ -337,7 +371,7 @@ def test_add_member_invalid_city(test_db, invalid_city):
 
 def test_add_member_invalid_state(test_db, invalid_state):
     
-    # Verify that an invalid state raises ValueError
+    # Verify that an invalid state raises FieldValueError
     with pytest.raises(exc.FieldValueError) as exc_info:
         mc.add_member(
             name="Valid Name",
@@ -365,7 +399,7 @@ def test_add_member_invalid_state(test_db, invalid_state):
 
 def test_add_member_invalid_zip_code(test_db, invalid_zip_code):
     
-    # Verify that an invalid zip code raises ValueError
+    # Verify that an invalid zip code raises FieldValueError
     with pytest.raises(exc.FieldValueError) as exc_info:
         mc.add_member(
             name="Valid Name",
@@ -392,7 +426,7 @@ def test_add_member_invalid_zip_code(test_db, invalid_zip_code):
 )
 def test_add_member_invalid_status(test_db, invalid_status):
     
-    # Verify that an invalid status raises ValueError
+    # Verify that an invalid status raises FieldValueError
     with pytest.raises(exc.FieldValueError) as exc_info:
         mc.add_member(
             name="Valid Name",
@@ -572,7 +606,7 @@ def test_update_member_invalid_id(test_db, invalid_id):
         )
     assert str(exc_info.value) == "Member ID must be a 9-digit number."
 
-@pytest.mark.parametrize("invalid_name", ["", "A" * 51])
+@pytest.mark.parametrize("invalid_name", ["", "A" * 26])
 def test_update_member_invalid_name(test_db, invalid_name):
     
     # Add a valid member
@@ -595,9 +629,9 @@ def test_update_member_invalid_name(test_db, invalid_name):
             state="UU",
             zip_code="77777",
         )
-    assert str(exc_info.value) == "Name must be between 1 and 50 characters long."
+    assert str(exc_info.value) == "Name must be between 1 and 25 characters long."
 
-@pytest.mark.parametrize("invalid_street_address", ["", "A" * 4, "A" * 101])
+@pytest.mark.parametrize("invalid_street_address", ["", "A" * 4, "A" * 26])
 def test_update_member_invalid_street_address(test_db, invalid_street_address):
     
     # Add a valid member
@@ -623,10 +657,10 @@ def test_update_member_invalid_street_address(test_db, invalid_street_address):
         
     assert (
         str(exc_info.value)
-        == "Street address must be between 5 and 100 characters long."
+        == "Street address must be between 5 and 25 characters long."
     )
 
-@pytest.mark.parametrize("invalid_city", ["", "A" * 26])
+@pytest.mark.parametrize("invalid_city", ["", "A", "A" * 15])
 def test_update_member_invalid_city(test_db, invalid_city):
     
     # Add a valid member
@@ -649,7 +683,7 @@ def test_update_member_invalid_city(test_db, invalid_city):
             state="UU",
             zip_code="77777",
         )
-    assert str(exc_info.value) == "City must be between 1 and 25 characters long."
+    assert str(exc_info.value) == "City must be between 2 and 14 characters long."
 
 @pytest.mark.parametrize("invalid_state", ["", "A", "AAA"])
 def test_update_member_invalid_state(test_db, invalid_state):
