@@ -16,20 +16,19 @@ class ServiceRecords(BaseModel):
 
     provider = ForeignKeyField(
         Providers,
-        backref = "provider_id",
+        column_name="provider_id",
         on_delete = "RESTRICT",
     )
 
     member = ForeignKeyField(
 		Members,
-		backref = "member_id",
+		column_name="member_id",
 		on_delete = "RESTRICT",
 	)
-    
+        
     service_code = ForeignKeyField(
 		Services,
- 		column_name="service_code",
-		backref = "service_code",
+		column_name="service_code",
 		on_delete = "RESTRICT",
 	)
     

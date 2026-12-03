@@ -3,6 +3,7 @@ This module contains data package classes that are designed to allow the calling
 pass data into the service modules.
 """
 from dataclasses import dataclass
+import datetime as dt
 
 @dataclass
 class PersonData:
@@ -28,3 +29,17 @@ class PersonData:
         
         if len(self.zip_code) != 5 or not self.zip_code.isdigit():
             raise ValueError("Zip code must be 5 digits")
+
+@dataclass(order=True)
+class Service:
+    name: str
+    code: str
+    fee: float
+
+@dataclass
+class ServiceRecord:
+    service_date: dt.date
+    provider: str
+    member: str
+    service_code: str
+    comments: str | None = None

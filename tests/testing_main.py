@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import unittest
 from unittest.mock import patch
 from terminals.main import get_option
@@ -23,3 +24,15 @@ class TestMain(unittest.TestCase):
             
 if __name__ == "__main__":
     unittest.main()
+=======
+import pytest
+
+def main():
+    pytest.main([
+        "tests/controllers_tests",
+        "-v"
+    ])
+
+if __name__ == "__main__":
+    main()
+>>>>>>> ec1085f7d90a2b888875a178984b778619a9c1be
