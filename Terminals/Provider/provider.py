@@ -130,7 +130,7 @@ class Provider:
                         record = ServiceRecord(
                             service_date=service_date,
                             member=member_id,
-                            provider_id=provider_id,
+                            provider=provider_id,
                             service_code=service_code,
                             comments=comments if comments else None
                         )
