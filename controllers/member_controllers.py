@@ -72,14 +72,14 @@ def add_member(name: str, street_address: str, city: str, state: str, zip_code: 
 	Raises ValueError for invalid input or if the ID limit is reached.
 	"""
 
-	if not 1 <= len(name) <= 50:
-		raise exc.FieldValueError("Name must be between 1 and 50 characters long.", "name")
+	if not 1 <= len(name) <= 25:
+		raise exc.FieldValueError("Name must be between 1 and 25 characters long.", "name")
 
-	if not 5 <= len(street_address) <= 100:
-		raise exc.FieldValueError("Street address must be between 5 and 100 characters long.", "street_address")
+	if not 5 <= len(street_address) <= 25:
+		raise exc.FieldValueError("Street address must be between 5 and 25 characters long.", "street_address")
 
-	if not 1 <= len(city) <= 25:
-		raise exc.FieldValueError("City must be between 1 and 25 characters long.", "city")
+	if not 2 <= len(city) <= 14:
+		raise exc.FieldValueError("City must be between 2 and 14 characters long.", "city")
 
 	if len(state) != 2:
 		raise exc.FieldValueError("State must be a 2-character abbreviation.", "state")
@@ -121,14 +121,14 @@ def update_member(member_id: str, name: str, street_address: str, city: str, sta
 	if member is None:
 		raise exc.MemberNotFound(f"Member with ID {member_id} does not exist.", member_id)
 
-	if not 1 <= len(name) <= 50:
-		raise exc.FieldValueError("Name must be between 1 and 50 characters long.", "name")
+	if not 1 <= len(name) <= 25:
+		raise exc.FieldValueError("Name must be between 1 and 25 characters long.", "name")
 
-	if not 5 <= len(street_address) <= 100:
-		raise exc.FieldValueError("Street address must be between 5 and 100 characters long.", "street_address")
+	if not 5 <= len(street_address) <= 25:
+		raise exc.FieldValueError("Street address must be between 5 and 25 characters long.", "street_address")
 
-	if not 1 <= len(city) <= 25:
-		raise exc.FieldValueError("City must be between 1 and 25 characters long.", "city")
+	if not 2 <= len(city) <= 14:
+		raise exc.FieldValueError("City must be between 2 and 14 characters long.", "city")
 
 	if len(state) != 2:
 		raise exc.FieldValueError("State must be a 2-character abbreviation.", "state")
