@@ -82,8 +82,8 @@ class ProviderDirectory:
             raise ValueError("This object does not have a provider directory generated. Create a new object using ProviderDirectory.generate_directory().")
 
         msg = (
-            "     Service Name     |  Code  |   Fee   \n" +
-            "----------------------+--------+---------"
+            "                    Service Name                    |  Code  |   Fee   \n" +
+            "----------------------------------------------------+--------+---------"
         )
 
         service_list = list(self.services.values())
@@ -91,7 +91,7 @@ class ProviderDirectory:
 
         for service in service_list:
             fee_str = f"${service.fee:.2f}"
-            msg = msg + f"\n {service.name:<20} | {service.code:<6} | {fee_str:7}"
+            msg = msg + f"\n {service.name:<50} | {service.code:<6} | {fee_str:7}"
 
         try:
             with open(filepath, "w") as writer:

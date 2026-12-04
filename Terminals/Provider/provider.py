@@ -1,4 +1,3 @@
-
 # This will be the main entry point of the provider program!
 
 from chocan_dataclasses import ServiceRecord
@@ -8,7 +7,8 @@ from exceptions import (
     FieldValueError,
     MemberNotFound,
     ProviderNotFound,
-    ServiceNotFound
+    ServiceNotFound,
+    FileWriteError
 )
 import datetime as dt
 
@@ -130,7 +130,7 @@ class Provider:
                         record = ServiceRecord(
                             service_date=service_date,
                             member=member_id,
-                            provider_id=provider_id,
+                            provider=provider_id,
                             service_code=service_code,
                             comments=comments if comments else None
                         )
@@ -158,6 +158,7 @@ class Provider:
                         if service:
                             print(f"Service Name: {service.name}")
                             print(f"Service Code: {service.code}")
+                            print(f"Service Fee: ${service.fee}")
                         else:
                             print("Service code not found.")
 
@@ -176,6 +177,10 @@ class Provider:
                         )
 
                     except DatabaseError as error:
+                        print(error)
+                    except FileWriteError as error:
+                        print(error)
+                    except ValueError as error:
                         print(error)
 
                 case 5:
