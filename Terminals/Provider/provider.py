@@ -121,6 +121,9 @@ class Provider:
                     )
 
                     comments = input("Enter Comments: ")
+                    while len(comments) > 100:
+                        print("Comments cannot exceed 100 characters.")
+                        comments = input("Enter Comments: ")
 
                     try:
                         service_date = dt.datetime.strptime(

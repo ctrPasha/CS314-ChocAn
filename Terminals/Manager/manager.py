@@ -59,6 +59,7 @@ class Manager():
                         input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
                         start_date = end_date - datetime.timedelta(days=7)
                         ms.generate_member_reports(start_date, end_date)
+                        
                     except ValueError:
                         print("Invalid date. Please enter a date in MM-DD-YYYY format.")
                     except FieldValueError as error:
@@ -73,7 +74,7 @@ class Manager():
                         input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
                         start_date = end_date - datetime.timedelta(days=7)
                         ms.generate_provider_reports(start_date, end_date)
-
+                        
                     except ValueError:
                         print("Invalid date. Please enter a date in MM-DD-YYYY format.")
                     except FieldValueError as error:
@@ -86,8 +87,15 @@ class Manager():
                     try:
                         end_date = datetime.datetime.strptime(
                         input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
+                        while end_date.weekday() != 4:
+                           print("Date entered is not a Friday.")
+                           end_date = datetime.datetime.strptime(
+                           input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
+
+
                         start_date = end_date - datetime.timedelta(days=7)
                         ms.run_weekly_accounting(start_date, end_date)
+                       
                     except ValueError:
                         print("Invalid date. Please enter a date in MM-DD-YYYY format.")
                     except FieldValueError as error:
