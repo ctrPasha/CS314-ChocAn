@@ -92,12 +92,12 @@ def generate_member_reports(
 
         # Format report date for filename
         report_date = datetime.date.today().strftime("%m-%d-%Y")
-
-        # Create report file
-        report_filename = (
-            report_directory / f"{member_info.name}_{report_date}_{member_id}.txt"
-        )
         
+        report_filename = report_directory / (
+    		f"{member_info.name}_{member_id}_"
+    		f"{start_date:%m-%d-%Y}_to_{end_date:%m-%d-%Y}_"
+   		 	f"generated_{report_date}.txt"
+	    )
 
         with report_filename.open("w", encoding="utf-8") as report_file:
 
@@ -181,9 +181,11 @@ def generate_provider_reports(
         report_date = datetime.date.today().strftime("%m-%d-%Y")
 
         # Create report file
-        report_filename = (
-            report_directory / f"{provider_info.name}_{report_date}_{provider_id}.txt"
-        )
+        report_filename = report_directory / (
+    		f"{provider_info.name}_{provider_id}_"
+    		f"{start_date:%m-%d-%Y}_to_{end_date:%m-%d-%Y}_"
+    		f"generated_{report_date}.txt"
+		)
 
         # Calculate provider totals
         total_consultations = len(provider_services)
@@ -272,7 +274,12 @@ def generate_accounts_payable(
     report_directory.mkdir(parents=True, exist_ok=True)
 
     report_date = datetime.date.today().strftime("%m-%d-%Y")
-    report_filename = report_directory / f"accounts_payable_{report_date}.txt"
+    
+    report_filename = report_directory / (
+    f"accounts_payable_"
+    f"{start_date:%m-%d-%Y}_to_{end_date:%m-%d-%Y}_"
+    f"generated_{report_date}.txt"
+)
 
     with report_filename.open("w") as report_file:
         report_file.write("Accounts Payable Summary:\n")

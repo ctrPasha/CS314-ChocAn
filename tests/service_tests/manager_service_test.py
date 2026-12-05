@@ -1,5 +1,5 @@
-
 import datetime
+import re
 
 import pytest
 
@@ -150,9 +150,12 @@ def test_generate_member_reports_mock(tmp_path, monkeypatch):
 
     assert len(report_files) == 1
 
-    report_date = datetime.date.today().strftime("%m-%d-%Y")
-
-    assert report_files[0].name.startswith(f"Jane Doe_{report_date}")
+    # Filename contains the member, reporting period, and generation date.
+    assert re.fullmatch(
+        r"Jane Doe_000000001_11-20-2026_to_11-27-2026_"
+        r"generated_\d{2}-\d{2}-\d{4}\.txt",
+        report_files[0].name,
+    )
 
     content = report_files[0].read_text(encoding="utf-8")
 
@@ -207,9 +210,12 @@ def test_generate_member_reports_integration(test_db, tmp_path, monkeypatch):
 
     assert len(report_files) == 1
 
-    report_date = datetime.date.today().strftime("%m-%d-%Y")
-
-    assert report_files[0].name.startswith(f"Jane Doe_{report_date}")
+    # Filename contains the member, reporting period, and generation date.
+    assert re.fullmatch(
+        r"Jane Doe_000000001_11-20-2026_to_11-27-2026_"
+        r"generated_\d{2}-\d{2}-\d{4}\.txt",
+        report_files[0].name,
+    )
 
     content = report_files[0].read_text(encoding="utf-8")
 
@@ -319,9 +325,12 @@ def test_generate_provider_reports_mock(tmp_path, monkeypatch):
 
     assert len(report_files) == 1
 
-    report_date = datetime.date.today().strftime("%m-%d-%Y")
-
-    assert report_files[0].name.startswith(f"Dr. Smith_{report_date}")
+    # Filename contains the provider, reporting period, and generation date.
+    assert re.fullmatch(
+        r"Dr\. Smith_000000001_11-20-2026_to_11-27-2026_"
+        r"generated_\d{2}-\d{2}-\d{4}\.txt",
+        report_files[0].name,
+    )
 
     content = report_files[0].read_text(encoding="utf-8")
 
@@ -408,6 +417,11 @@ def test_generate_accounts_payable_mock(tmp_path, monkeypatch):
 
     assert len(report_files) == 1
     assert report_path == report_files[0].relative_to(tmp_path)
+    assert re.fullmatch(
+        r"accounts_payable_11-20-2026_to_11-27-2026_"
+        r"generated_\d{2}-\d{2}-\d{4}\.txt",
+        report_files[0].name,
+    )
 
     content = report_files[0].read_text(encoding="utf-8")
 
@@ -458,6 +472,11 @@ def test_generate_accounts_payable_integration(test_db, tmp_path, monkeypatch):
 
     assert len(report_files) == 1
     assert report_path == report_files[0].relative_to(tmp_path)
+    assert re.fullmatch(
+        r"accounts_payable_11-20-2026_to_11-27-2026_"
+        r"generated_\d{2}-\d{2}-\d{4}\.txt",
+        report_files[0].name,
+    )
 
     content = report_files[0].read_text(encoding="utf-8")
 
@@ -472,6 +491,23 @@ def test_generate_accounts_payable_integration(test_db, tmp_path, monkeypatch):
     # Verify overall accounting summary.
     assert "Total Providers: 1" in content
     assert "Total Consultations: 2" in content
+
+
+# Verify that generating the same accounting report twice on the same day
+# updates the same file rather than creating another one.
+def test_generate_accounts_payable_same_day_overwrites(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    start = datetime.datetime(2026, 11, 20)
+    end = datetime.datetime(2026, 11, 27)
+
+    with patch("services.manager_service.get_weekly_records", return_value=[]):
+        first_path = ms.generate_accounts_payable(start, end)
+        second_path = ms.generate_accounts_payable(start, end)
+
+    assert first_path == second_path
+    assert (tmp_path / first_path).is_file()
+    assert len(list((tmp_path / "data_center" / "accounts_payable").glob("*.txt"))) == 1
 
 
 #--------------------------------#
