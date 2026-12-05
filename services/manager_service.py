@@ -337,7 +337,7 @@ def generate_eft_file(
     eft_directory.mkdir(parents=True, exist_ok=True)
     
     report_date = datetime.date.today().strftime("%m-%d-%Y")
-    eft_filename = eft_directory / f"eft_{report_date}.txt"
+    eft_filename = eft_directory / (f"eft_{start_date:%m-%d-%Y}_to_{end_date:%m-%d-%Y}.txt")
     
     with eft_filename.open("w", encoding="utf-8") as eft_file:
 
@@ -347,7 +347,8 @@ def generate_eft_file(
             eft_file.write(f"Provider Name: {data['name']}\n")
             eft_file.write(f"Provider Number: {provider_id}\n")
             eft_file.write(f"Amount to Transfer: ${data['total_fee']:.2f}\n\n")
-
+        
+        return eft_filename
     
 #------------------------------#
 # Run Weekly Accounting Reports #
@@ -370,13 +371,20 @@ def run_weekly_accounting(
     """
 
     # Generate member reports
-    generate_member_reports(start_date, end_date)
+    member_files = generate_member_reports(start_date, end_date)
 
     # Generate provider reports
-    generate_provider_reports(start_date, end_date)
+    provider_files = generate_provider_reports(start_date, end_date)
 
     # Generate accounts payable summary
-    generate_accounts_payable(start_date, end_date)
+    accounts_payable_file = generate_accounts_payable(start_date, end_date)
 
     # Generate EFT file
-    generate_eft_file(start_date, end_date)
+    eft_file = generate_eft_file(start_date, end_date)
+
+    print("\n\nWeekly accounting completed successfully!")
+    print(f"Member reports generated: {len(member_files)}")
+    print(f"Provider reports generated: {len(provider_files)}")
+    print(f"Accounts payable summary: {accounts_payable_file}")
+    print(f"EFT file generated: {eft_file}")
+  
