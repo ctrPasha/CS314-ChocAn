@@ -1,11 +1,18 @@
 # This will be the main entry point of the Manager program!
+import datetime
 from services import manager_service as ms
-
+from exceptions import (
+    DatabaseError,
+    FieldValueError,
+    MemberNotFound,
+    ProviderNotFound,
+    ServiceNotFound
+)
 class Manager():
     def get_manager_option(self) -> int:
         option = 0
         
-        while option <= 0 or option > 7:
+        while option <= 0 or option > 5:
             print("\n\nAvailable options for Managers:")
             print("1. View Accounts Payable Summary.")
             print("2. View Member Report")
@@ -14,10 +21,14 @@ class Manager():
             print("-----------------------------")
             print("5. Return back to main menu.\n")
             
-            option = int(input("Enter your choice [1-5]: "))
-            
-            if option <= 0 or option > 5:
-                print("Invalid option. Please enter [1-5].")
+            try:
+                option = int(input("Enter your choice [1-5]: "))
+           
+                if option <= 0 or option > 5:
+                    print("Invalid option. Please enter [1-5].")
+           
+            except ValueError:
+                print("Please enter a valid number.")
         
         return option
 
@@ -29,10 +40,69 @@ class Manager():
                 
             match option:
                 case 1:
-                    pass
+                    try:
+                        end_date = datetime.datetime.strptime(
+                        input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
+                        start_date = end_date - datetime.timedelta(days=7)
+                        ms.generate_accounts_payable(start_date, end_date)
+                    except ValueError:
+                        print("Invalid date. Please enter a date in MM-DD-YYYY format.")
+                    except FieldValueError as error:
+                        print(error)
+                    except DatabaseError as error:
+                        print(error)
+                    except OSError as error:
+                        print(error)
                 case 2:
-                    pass
+                    try:
+                        end_date = datetime.datetime.strptime(
+                        input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
+                        start_date = end_date - datetime.timedelta(days=7)
+                        ms.generate_member_reports(start_date, end_date)
+                        
+                    except ValueError:
+                        print("Invalid date. Please enter a date in MM-DD-YYYY format.")
+                    except FieldValueError as error:
+                        print(error)
+                    except DatabaseError as error:
+                        print(error)
+                    except OSError as error:
+                        print(error)
                 case 3:
-                    pass
+                    try:
+                        end_date = datetime.datetime.strptime(
+                        input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
+                        start_date = end_date - datetime.timedelta(days=7)
+                        ms.generate_provider_reports(start_date, end_date)
+                        
+                    except ValueError:
+                        print("Invalid date. Please enter a date in MM-DD-YYYY format.")
+                    except FieldValueError as error:
+                        print(error)
+                    except DatabaseError as error:
+                        print(error)
+                    except OSError as error:
+                        print(error)
                 case 4:
-                    pass
+                    try:
+                        end_date = datetime.datetime.strptime(
+                        input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
+                        while end_date.weekday() != 4:
+                           print("Date entered is not a Friday.")
+                           end_date = datetime.datetime.strptime(
+                           input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
+
+
+                        start_date = end_date - datetime.timedelta(days=7)
+                        ms.run_weekly_accounting(start_date, end_date)
+                       
+                    except ValueError:
+                        print("Invalid date. Please enter a date in MM-DD-YYYY format.")
+                    except FieldValueError as error:
+                        print(error)
+                    except DatabaseError as error:
+                        print(error)
+                    except OSError as error:
+                        print(error)
+                case 5:
+                    print("Returning to main menu...")
