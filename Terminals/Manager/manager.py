@@ -44,7 +44,12 @@ class Manager():
                         end_date = datetime.datetime.strptime(
                         input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
                         start_date = end_date - datetime.timedelta(days=7)
-                        ms.generate_accounts_payable(start_date, end_date)
+                        report = ms.generate_accounts_payable(start_date, end_date)
+                        
+                        print("\nAccounts payable summary generated successfully.")
+                        print(f"File location: {report}")
+
+
                     except ValueError:
                         print("Invalid date. Please enter a date in MM-DD-YYYY format.")
                     except FieldValueError as error:
@@ -58,8 +63,13 @@ class Manager():
                         end_date = datetime.datetime.strptime(
                         input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
                         start_date = end_date - datetime.timedelta(days=7)
-                        ms.generate_member_reports(start_date, end_date)
-                        
+                        reports = ms.generate_member_reports(start_date, end_date)
+
+                        if reports:
+                            print(f"\n{len(reports)} member reports generated successfully.")
+                        else:
+                            print("\nNo member reports were generated for this date range.")
+
                     except ValueError:
                         print("Invalid date. Please enter a date in MM-DD-YYYY format.")
                     except FieldValueError as error:
@@ -73,8 +83,13 @@ class Manager():
                         end_date = datetime.datetime.strptime(
                         input("Enter current date (MM-DD-YYYY): "), "%m-%d-%Y")
                         start_date = end_date - datetime.timedelta(days=7)
-                        ms.generate_provider_reports(start_date, end_date)
-                        
+                        reports = ms.generate_provider_reports(start_date, end_date)
+
+                        if reports:
+                            print(f"\n{len(reports)} provider reports generated successfully.")
+                        else:
+                            print("\nNo member reports were generated for this date range.")
+
                     except ValueError:
                         print("Invalid date. Please enter a date in MM-DD-YYYY format.")
                     except FieldValueError as error:
@@ -95,7 +110,7 @@ class Manager():
 
                         start_date = end_date - datetime.timedelta(days=7)
                         ms.run_weekly_accounting(start_date, end_date)
-                       
+
                     except ValueError:
                         print("Invalid date. Please enter a date in MM-DD-YYYY format.")
                     except FieldValueError as error:
