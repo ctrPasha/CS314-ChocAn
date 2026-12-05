@@ -313,9 +313,35 @@ def generate_eft_file(
         OSError: If the EFT file cannot be written.
     """
 
-    pass
+    records = get_weekly_records(start_date, end_date)
+    provider_summary = {}
 
+    for record in records:
+        provider_id = record.provider_id
+        
+        if provider_id not in provider_summary:
+            provider_summary[provider_id] = {
+                "name": record.provider.name,
+                "total_fee": 0.0
+            }
 
+        provider_summary[provider_id]["total_fee"] += record.fee
+    eft_directory = Path("data_center/eft_data")
+    eft_directory.mkdir(parents=True, exist_ok=True)
+    
+    report_date = datetime.date.today().strftime("%m-%d-%Y")
+    eft_filename = eft_directory / f"eft_{report_date}.txt"
+    
+    with eft_filename.open("w", encoding="utf-8") as eft_file:
+
+        eft_file.write("Electronic Funds Transfer Data:\n\n")
+
+        for provider_id, data in provider_summary.items():
+            eft_file.write(f"Provider Name: {data['name']}\n")
+            eft_file.write(f"Provider Number: {provider_id}\n")
+            eft_file.write(f"Amount to Transfer: ${data['total_fee']:.2f}\n\n")
+
+    
 #------------------------------#
 # Run Weekly Accounting Reports #
 #------------------------------#
