@@ -31,9 +31,10 @@ def run_main_menu():
                 pass
                 
             case 4:
-                #instruction_message()
+                instruction_message()
                 pass
     
+    print("You chose to exit the program.")
     print("Exiting...")
         
     
@@ -58,6 +59,11 @@ def get_option() -> int:
         
     return option
 
+   
+def instruction_message():
+    print("If you are a provider, you should press: 1 and enter your Provider Number")
+    print("If you are an operator, press 2 and you can manage the database")
+    print("If you are a manager, press 3 and you can generate the reports")
    
 if __name__ == "__main__":
     main()
